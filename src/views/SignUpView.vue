@@ -31,18 +31,17 @@ async function submit() {
 </script>
 <template>
   <AuthLayout>
-    <h1 class="text-center text-2xl font-semibold text-slate-900">Sign up</h1>
-    <p class="mt-1 text-center text-sm text-slate-500">Only DNSC faculty can create an account.</p>
-    <form class="mt-6 space-y-5" novalidate @submit.prevent="submit">
-      <BaseInput v-model="form.name" label="Full name" autocomplete="name" :error="errors.name" placeholder="Maria Santos" />
-      <BaseInput v-model="form.email" label="Email address" type="email" autocomplete="email" :error="errors.email" placeholder="name@dnsc.edu.ph" />
-      <BaseInput v-model="form.password" label="Password" type="password" autocomplete="new-password" :error="errors.password" hint="At least 8 characters with letters and numbers." />
-      <BaseInput v-model="form.confirm" label="Confirm password" type="password" autocomplete="new-password" :error="errors.confirm" />
-      <button :disabled="loading" class="w-full rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60">
+    <h1 class="text-center text-xl font-semibold text-slate-900">Sign up</h1>
+    <p class="mt-1 text-center text-xs text-slate-500">Only DNSC faculty can create an account.</p>
+    <form class="mt-4 space-y-3" novalidate @submit.prevent="submit">
+      <BaseInput v-model="form.name" label="Full name" autocomplete="name" :error="errors.name" placeholder="" compact />
+      <BaseInput v-model="form.email" label="Email address" type="email" autocomplete="email" :error="errors.email" placeholder="" compact />
+      <BaseInput v-model="form.password" label="Password" type="password" autocomplete="new-password" :error="errors.password" hint="At least 8 characters with letters and numbers." compact />
+      <BaseInput v-model="form.confirm" label="Confirm password" type="password" autocomplete="new-password" :error="errors.confirm" compact />
+      <button :disabled="loading" class="w-full rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60">
         {{ loading ? 'Checking faculty records…' : 'Create account' }}
       </button>
     </form>
-    <p class="mt-6 text-center text-sm text-slate-600">Already registered? <RouterLink to="/login" class="font-medium text-emerald-700 hover:underline">Log in</RouterLink></p>
-    <!--<p class="mt-6 rounded-lg border border-dashed border-slate-300 p-3.5 text-xs text-slate-500">Demo: register <b>Jose Lim</b> (jose.lim@dnsc.edu.ph) or <b>Carla Mendoza</b> (carla.m@dnsc.edu.ph).</p>-->
+    <p class="mt-4 text-center text-xs text-slate-600">Already registered? <RouterLink to="/login" class="font-medium text-emerald-700 hover:underline">Log in</RouterLink></p>
   </AuthLayout>
 </template>
