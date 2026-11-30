@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
+import BaseDropdown from '../../components/ui/BaseDropdown.vue'
 import WeeklyTimetable from '../../components/timetable/WeeklyTimetable.vue'
 import DateRangeBar from '../../components/timetable/DateRangeBar.vue'
 import StatusBadge from '../../components/ui/StatusBadge.vue'
@@ -9,25 +10,23 @@ import { useScheduleStore } from '../../stores/schedule'
 import { rooms, by } from '../../data/mockData'
 import { defaultRange, dayCols, fmtRange, fmtTime, fmtDate, DAYS, dayIndexOf } from '../../utils/time'
 const auth = useAuthStore(), store = useScheduleStore()
-const range = ref(defaultRange()), q = ref(''), roomId = ref(''), selected = ref(null)
+const range = ref(defaultRange()), roomId = ref(''), selected = ref(null)
 const eligibleRooms = computed(() => auth.user.role === 'dean'
   ? store.roomsForInstitute(auth.user.instituteId)
   : rooms.filter((r) => store.roomAllowedForProgram(r, auth.user.programId)))
-const list = computed(() => eligibleRooms.value.filter((r) => r.name.toLowerCase().includes(q.value.toLowerCase())))
-watch(list, (l) => { if (!l.some((r) => r.id === roomId.value)) roomId.value = l[0]?.id || '' }, { immediate: true })
+watch(eligibleRooms, (l) => { if (!l.some((r) => r.id === roomId.value)) roomId.value = l[0]?.id || '' }, { immediate: true })
+const roomOptions = computed(() => eligibleRooms.value.map((r) => ({ value: r.id, label: r.name })))
 const room = computed(() => by.room(roomId.value))
 const cols = computed(() => dayCols(range.value.from, range.value.to))
 const events = computed(() => (room.value ? store.eventsForRoom(roomId.value, range.value.from, range.value.to) : []))
 const sorted = computed(() => [...events.value].sort((a, b) => a.col.localeCompare(b.col) || a.start.localeCompare(b.start)))
-const field = 'rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/25'
 </script>
 <template>
   <div>
     <h1 class="text-2xl font-semibold">Room Timetables</h1>
     <p class="mt-1 text-sm text-slate-600">Scheduled classes and approved reservations for every classroom on campus.</p>
     <div class="mt-5 flex flex-wrap items-end gap-3">
-      <input v-model="q" type="search" placeholder="Search room" :class="[field, 'w-full sm:w-52']" />
-      <select v-model="roomId" :class="field" aria-label="Room"><option v-for="r in list" :key="r.id" :value="r.id">{{ r.name }}</option></select>
+      <BaseDropdown v-model="roomId" :options="roomOptions" aria-label="Room" />
       <slot name="actions" :room-id="roomId" />
     </div>
     <div class="mt-4"><DateRangeBar v-model="range" /></div>

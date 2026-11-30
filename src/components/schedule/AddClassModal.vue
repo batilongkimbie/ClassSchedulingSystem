@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import Modal from '../ui/Modal.vue'
+import BaseDropdown from '../ui/BaseDropdown.vue'
 import { useAuthStore } from '../../stores/auth'
 import { useScheduleStore } from '../../stores/schedule'
 import { useToast } from '../../composables/useToast'
@@ -10,6 +11,10 @@ const emit = defineEmits(['close', 'added'])
 const auth = useAuthStore(), store = useScheduleStore(), toast = useToast()
 const setId = ref(''), picked = ref([]), err = ref('')
 const mySets = computed(() => classSets.filter((s) => s.programId === auth.user.programId && !store.classCourses.some((c) => c.classSetId === s.id)))
+const classSetOptions = computed(() => [
+  { value: '', label: 'Select a class set', disabled: true },
+  ...mySets.value.map((s) => ({ value: s.id, label: `${s.name} (${s.size} students)` })),
+])
 const selectedSet = computed(() => classSets.find((s) => s.id === setId.value))
 const list = computed(() => courses.filter((c) =>
   (!c.programId || c.programId === selectedSet.value?.programId) &&
@@ -35,10 +40,7 @@ function submit() {
       <span class="mt-1.5 block rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-normal text-slate-700">{{ selectedSet?.name }} ({{ selectedSet?.size }} students)</span>
     </label>
     <label v-else-if="mySets.length" class="block text-sm font-medium text-slate-700">Class set / section
-      <select v-model="setId" class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/25">
-        <option value="" disabled>Select a class set</option>
-        <option v-for="s in mySets" :key="s.id" :value="s.id">{{ s.name }} ({{ s.size }} students)</option>
-      </select>
+      <BaseDropdown v-model="setId" :options="classSetOptions" placeholder="Select a class set" variant="field" aria-label="Class set / section" />
     </label>
     <p v-else class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">All class sets already have courses. Use Edit Courses on a class set to add more.</p>
     <div class="mt-5">

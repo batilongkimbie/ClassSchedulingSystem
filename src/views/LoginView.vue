@@ -33,19 +33,19 @@ async function submit() {
 </script>
 <template>
   <AuthLayout>
-    <h1 class="text-center text-xl font-semibold text-slate-900">Welcome Back!</h1>
-    <p class="mt-1 text-center text-xs text-slate-500">Use your DNSC faculty email to continue.</p>
-    <form class="mt-4 space-y-3" novalidate @submit.prevent="submit">
+    <h1 class="auth-heading">Welcome Back!</h1>
+    <p class="auth-subtitle">Use your DNSC faculty email to continue.</p>
+    <form class="auth-form" novalidate @submit.prevent="submit">
       <p v-if="errors.form" role="alert" class="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{{ errors.form }}</p>
       <BaseInput v-model="form.email" label="Email address" type="email" autocomplete="email" :error="errors.email" placeholder="" compact />
       <BaseInput v-model="form.password" label="Password" type="password" autocomplete="current-password" :error="errors.password" compact />
-      <label class="flex items-center gap-2 text-xs text-slate-700">
+      <label class="auth-remember flex items-center gap-2 text-xs text-slate-700">
         <input v-model="form.remember" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 accent-emerald-700" /> Remember me
       </label>
-      <button :disabled="loading" class="w-full rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60">
+      <button :disabled="loading" class="auth-button w-full rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60">
         {{ loading ? 'Logging in…' : 'Log in' }}
       </button>
     </form>
-    <p class="mt-4 text-center text-xs text-slate-600">New faculty member? <RouterLink to="/signup" class="font-medium text-emerald-700 hover:underline">Create an account</RouterLink></p>
+    <p class="auth-switch">New faculty member? <RouterLink to="/signup" class="auth-link font-medium text-emerald-700 hover:underline">Create an account</RouterLink></p>
   </AuthLayout>
 </template>

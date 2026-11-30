@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch, nextTick } from 'vue'
 import Modal from '../ui/Modal.vue'
+import BaseDropdown from '../ui/BaseDropdown.vue'
 import StatusBadge from '../ui/StatusBadge.vue'
 import WeeklyTimetable from '../timetable/WeeklyTimetable.vue'
 import { useAuthStore } from '../../stores/auth'
@@ -37,6 +38,17 @@ const roomOptions = computed(() => {
   const eligible = eligibleRooms.value
   return room.value && !eligible.some((r) => r.id === room.value.id) ? [room.value, ...eligible] : eligible
 })
+const dropdownRoomOptions = computed(() => [
+  { value: '', label: 'Select a room' },
+  ...roomOptions.value.map((r) => ({
+    value: r.id,
+    label: `${r.name}${eligibleRooms.value.some((eligible) => eligible.id === r.id) ? '' : ' (not allowed for this class type)'}`,
+  })),
+])
+const classTypeOptions = [
+  { value: 'discussion', label: 'Discussion' },
+  { value: 'laboratory', label: 'Laboratory' },
+]
 const payload = computed(() => ({ ccId: props.ccId, roomId: selectedRoomId.value, classType: selectedClassType.value, days: [...days.value].sort(), start: start.value, end: end.value, programId: programId.value }))
 const errors = computed(() => (touched.value && props.open ? store.validateAssignment({ ...payload.value, ignoreId: props.assignmentId }) : []))
 const usage = computed(() => store.assignments.filter((a) => a.roomId === selectedRoomId.value).length)
@@ -75,16 +87,13 @@ const input = 'rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border
           <h3 class="text-sm font-semibold text-slate-900">Room information</h3>
           <dl class="mt-3 space-y-1.5 text-sm">
             <div v-if="editing" class="flex items-center justify-between gap-2"><dt class="text-slate-500">Room</dt><dd>
-              <select v-model="selectedRoomId" :class="input">
-                <option value="">Select a room</option>
-                <option v-for="r in roomOptions" :key="r.id" :value="r.id">{{ r.name }}{{ eligibleRooms.some((eligible) => eligible.id === r.id) ? '' : ' (not allowed for this class type)' }}</option>
-              </select>
+              <BaseDropdown v-model="selectedRoomId" :options="dropdownRoomOptions" placeholder="Select a room" variant="field" aria-label="Room" />
             </dd></div>
             <div v-else class="flex justify-between"><dt class="text-slate-500">Room</dt><dd class="font-medium">{{ room.name }}</dd></div>
             <div class="flex justify-between"><dt class="text-slate-500">Type</dt><dd class="capitalize">{{ room?.type || '—' }}</dd></div>
             <div class="flex justify-between"><dt class="text-slate-500">Category</dt><dd class="capitalize">{{ room?.category || '—' }}</dd></div>
             <div class="flex items-center justify-between gap-2"><dt class="text-slate-500">Class type</dt><dd v-if="editing">
-              <select v-model="selectedClassType" :class="input"><option value="discussion">Discussion</option><option value="laboratory">Laboratory</option></select>
+              <BaseDropdown v-model="selectedClassType" :options="classTypeOptions" variant="field" aria-label="Class type" />
             </dd><dd v-else class="capitalize">{{ selectedClassType }}</dd></div>
             <div class="flex justify-between"><dt class="text-slate-500">Availability</dt><dd><StatusBadge status="Available" /> <span class="text-xs text-slate-400">{{ usage }} weekly</span></dd></div>
           </dl>

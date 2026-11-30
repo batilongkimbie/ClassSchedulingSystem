@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch, nextTick } from 'vue'
 import Modal from '../ui/Modal.vue'
+import BaseDropdown from '../ui/BaseDropdown.vue'
 import StatusBadge from '../ui/StatusBadge.vue'
 import WeeklyTimetable from '../timetable/WeeklyTimetable.vue'
 import { useAuthStore } from '../../stores/auth'
@@ -11,10 +12,14 @@ import { todayISO, dayOffset, toMin, fmtDate, parseISO } from '../../utils/time'
 const props = defineProps({ open: Boolean, roomId: String })
 const emit = defineEmits(['close', 'submitted'])
 const auth = useAuthStore(), store = useScheduleStore(), toast = useToast()
-const q = ref(''), room = ref(''), date = ref(''), start = ref(''), end = ref(''), purpose = ref(''), touched = ref(false)
-watch(() => props.open, (v) => { if (v) { q.value = ''; room.value = props.roomId || ''; date.value = dayOffset(1); start.value = ''; end.value = ''; purpose.value = ''; nextTick(() => (touched.value = false)) } })
+const room = ref(''), date = ref(''), start = ref(''), end = ref(''), purpose = ref(''), touched = ref(false)
+watch(() => props.open, (v) => { if (v) { room.value = props.roomId || ''; date.value = dayOffset(1); start.value = ''; end.value = ''; purpose.value = ''; nextTick(() => (touched.value = false)) } })
 const dean = computed(() => store.deanFor(auth.user.id)) // fixed, instructors never choose
-const list = computed(() => store.roomsForProgram(auth.user.programId, 'discussion').filter((r) => r.name.toLowerCase().includes(q.value.toLowerCase())))
+const list = computed(() => store.roomsForProgram(auth.user.programId, 'discussion'))
+const roomOptions = computed(() => [
+  { value: '', label: 'Select a classroom', disabled: true },
+  ...list.value.map((r) => ({ value: r.id, label: `${r.name} · ${r.type} · ${r.capacity} seats` })),
+])
 const payload = computed(() => ({ instructorId: auth.user.id, roomId: room.value, date: date.value, start: start.value, end: end.value, purpose: purpose.value }))
 const errors = computed(() => (touched.value ? store.validateReservation(payload.value) : []))
 const timetableDays = computed(() => date.value ? [{
@@ -55,8 +60,7 @@ const input = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 te
     <div class="grid gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
       <div class="space-y-4">
         <div><label class="text-sm font-medium text-slate-700">Classroom</label>
-          <input v-model="q" type="search" placeholder="Search room" :class="[input, 'mt-1.5']" />
-          <select v-model="room" :class="[input, 'mt-2']" aria-label="Classroom"><option value="" disabled>Select a classroom</option><option v-for="r in list" :key="r.id" :value="r.id">{{ r.name }} · {{ r.type }} · {{ r.capacity }} seats</option></select></div>
+          <BaseDropdown v-model="room" :options="roomOptions" placeholder="Select a classroom" variant="field" class="mt-1.5" aria-label="Classroom" /></div>
         <label class="block text-sm font-medium text-slate-700">Reservation date<input v-model="date" type="date" :min="todayISO()" :class="[input, 'mt-1.5']" /></label>
         <div class="grid grid-cols-2 gap-3">
           <label class="block text-sm font-medium text-slate-700">Start time<input v-model="start" type="time" min="06:00" max="22:00" step="60" :class="[input, 'mt-1.5']" /></label>

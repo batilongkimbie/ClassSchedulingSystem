@@ -7,7 +7,9 @@ import { useAuthStore } from '../../stores/auth'
 import { useScheduleStore } from '../../stores/schedule'
 import { rooms, by } from '../../data/mockData'
 import { todayISO, defaultRange, toMin, fmtDate, fmtTime } from '../../utils/time'
+import { getFirstName } from '../../utils/name'
 const auth = useAuthStore(), store = useScheduleStore(), router = useRouter()
+const firstName = computed(() => getFirstName(auth.user?.name))
 const reqs = computed(() => store.reservationsForDean(auth.user.id))
 const recent = computed(() => [...reqs.value].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)).slice(0, 5))
 const upcoming = computed(() => reqs.value.filter((r) => r.status === 'Approved' && r.date >= todayISO()).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)).slice(0, 5))
@@ -27,7 +29,7 @@ const card = 'rounded-xl border border-slate-200 bg-white'
 </script>
 <template>
   <div>
-    <h1 class="text-2xl font-semibold">Welcome, Dean {{ auth.user.name.split(' ').slice(-1)[0] }}</h1>
+    <h1 class="text-2xl font-semibold">Welcome<span v-if="firstName">, {{ firstName }}</span></h1>
     <p class="mt-1 text-sm text-slate-600">Classroom utilization and reservation activity for the {{ auth.user.institute }}.</p>
     <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><SummaryCard v-for="s in stats" :key="s.label" v-bind="s" /></div>
     <div class="mt-6 grid gap-6 lg:grid-cols-3">
@@ -48,8 +50,7 @@ const card = 'rounded-xl border border-slate-200 bg-white'
       <section :class="[card, 'lg:col-span-2']">
         <h2 class="border-b border-slate-100 px-5 py-3.5 font-semibold">Classroom availability overview <span class="text-xs font-normal text-slate-500">(this week's utilization)</span></h2>
         <ul class="max-h-96 divide-y divide-slate-100 overflow-y-auto"><li v-for="i in info" :key="i.r.id" class="flex items-center gap-3 px-5 py-2.5 text-sm">
-          <span class="w-36 truncate font-medium">{{ i.r.name }}</span><StatusBadge :status="i.now ? 'Pending' : 'Available'" class="hidden" />
-          <span :class="['w-20 text-xs font-medium', i.now ? 'text-amber-700' : 'text-emerald-700']">{{ i.now ? 'In use now' : 'Free now' }}</span>
+          <span class="w-36 truncate font-medium">{{ i.r.name }}</span><StatusBadge :status="i.now ? 'In use now' : 'Available'" class="room-availability-pill" :class="i.now ? 'room-availability-in-use' : 'room-availability-free'" />
           <div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"><div :class="['h-full', i.util > 70 ? 'bg-amber-500' : 'bg-emerald-600']" :style="{ width: i.util + '%' }"></div></div><span class="w-10 text-right text-xs text-slate-500">{{ i.util }}%</span></li></ul>
       </section>
       <section :class="card">
@@ -60,3 +61,26 @@ const card = 'rounded-xl border border-slate-200 bg-white'
     </div>
   </div>
 </template>
+
+<style scoped>
+:deep(.room-availability-pill) {
+  min-width: 80px;
+  min-height: 24px;
+  justify-content: center;
+  border: 1px solid transparent;
+  box-shadow: none;
+  font-weight: 700;
+}
+
+:deep(.room-availability-free) {
+  border-color: #b7d8c5;
+  background: var(--mint-100);
+  color: var(--green-700);
+}
+
+:deep(.room-availability-in-use) {
+  border-color: #f5d9a6;
+  background: #fff7e6;
+  color: #b45309;
+}
+</style>

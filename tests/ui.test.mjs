@@ -20,6 +20,17 @@ const click = async (el) => { el.dispatchEvent(new window.MouseEvent('click', { 
 const btn = (label, root = document) => [...root.querySelectorAll('button')].find(b => b.textContent.trim().includes(label))
 const bx = (label) => [...document.querySelectorAll('button')].filter(b => b.textContent.trim() === label).pop()
 const setVal = async (el, v, ev = 'input') => { el.value = v; el.dispatchEvent(new window.Event(ev, { bubbles: true })); await wait(10) }
+const dropdownOptions = async (label) => {
+  const trigger = document.querySelector(`[aria-label="${label}"]`)
+  await click(trigger)
+  return [...document.querySelectorAll('[role="option"]')].map(o => o.textContent.replace(/\s+/g, ' ').trim())
+}
+const chooseDropdownOption = async (label, text) => {
+  const trigger = document.querySelector(`[aria-label="${label}"]`)
+  await click(trigger)
+  const option = [...document.querySelectorAll('[role="option"]')].find(o => o.textContent.includes(text))
+  await click(option)
+}
 const busyPreviewOpen = ref(false), busyPreviewRoot = document.createElement('div')
 document.body.append(busyPreviewRoot)
 const originalInstructorId = store.classCourses.find(c => c.id === 'cc4').instructorId
@@ -63,7 +74,7 @@ ok('duplicate email blocked', !auth.register({ name: 'Jose Lim', email: 'jose.li
 auth.users.push({ id: 'test-bsmb', facultyId: 'f11', email: 'bsmb.test@dnsc.edu.ph', password: 'password123' })
 auth.login({ email: 'bsmb.test@dnsc.edu.ph', password: 'password123' })
 auth.switchRole('instructor'); await go('/instructor/room-timetables')
-const bsmbRoomOptions = [...document.querySelector('[aria-label="Room"]').options].map(o => o.textContent)
+const bsmbRoomOptions = await dropdownOptions('Room')
 ok('BSMB room timetable hides other programs\' exclusive rooms', bsmbRoomOptions.includes('AB 3-7') && bsmbRoomOptions.includes('AB 3-3') && !bsmbRoomOptions.includes('AES') && !bsmbRoomOptions.includes('AB 3-1'))
 auth.logout()
 
@@ -79,10 +90,10 @@ await go('/chair/dashboard')
 ok('chair blocked from dean area', (await go('/dean/dashboard'), router.currentRoute.value.path === '/chair/dashboard'))
 await navCheck('chair', 'chair', [['create-schedule', 'Create Schedule'], ['room-timetables', 'Room Timetables'], ['instructor-timetables', 'Instructor Timetables']])
 await go('/chair/room-timetables')
-const chairRoomOptions = [...document.querySelector('[aria-label="Room"]').options].map(o => o.textContent)
+const chairRoomOptions = await dropdownOptions('Room')
 ok('chair room timetables show public and program-shared rooms only', chairRoomOptions.includes('AB 3-1') && !chairRoomOptions.includes('AB 3-2') && chairRoomOptions.includes('AB 3-7'))
 auth.logout(); auth.login({ email: 'dean@dnsc.edu.ph', password: 'password123' }); await go('/dean/room-timetables')
-const instituteRoomOptions = [...document.querySelector('[aria-label="Room"]').options].map(o => o.textContent)
+const instituteRoomOptions = await dropdownOptions('Room')
 ok('dean room timetables show institute rooms and public rooms only', instituteRoomOptions.includes('AB 3-1') && instituteRoomOptions.includes('AB 3-2') && instituteRoomOptions.includes('AB 3-7'))
 auth.logout(); auth.login({ email: 'chair@dnsc.edu.ph', password: 'password123' })
 await go('/chair/create-schedule')
@@ -96,9 +107,9 @@ ok('class search does not filter by course', text().includes('No classes match y
 await setVal(classSearch, '')
 await click(btn('Add Class')); ok('Add Class modal opens', text().includes('Choose a class set'))
 await click(btn('Add Courses')); ok('add w/o set shows validation', text().includes('Select a class set'))
-const sel = [...document.querySelectorAll('select')].pop()
-ok('Add Class only offers class sets without courses', [...sel.options].some(o => o.value === 's4') && ![...sel.options].some(o => o.value === 's1'))
-await setVal(sel, 's4', 'change')
+const classSetOptions = await dropdownOptions('Class set / section')
+ok('Add Class only offers class sets without courses', classSetOptions.some(o => o.includes('BSIT 3-A')) && !classSetOptions.some(o => o.includes('BSIT 1-A')))
+await chooseDropdownOption('Class set / section', 'BSIT 3-A')
 const boxes = [...document.querySelectorAll('input[type=checkbox]')].filter(c => !c.disabled)
 ok('courses selectable after choosing set', boxes.length > 0)
 boxes[0].checked = true; boxes[0].dispatchEvent(new window.Event('change', { bubbles: true })); await wait()
@@ -129,7 +140,7 @@ auth.logout(); auth.login({ email: 'dean@dnsc.edu.ph', password: 'password123' }
 ok('dean dashboard', text().includes('Welcome, Dean Cruz') && text().includes('Total classrooms'))
 await navCheck('dean', 'dean', [['room-timetables', 'Room Timetables'], ['instructor-timetables', 'Instructor Timetables'], ['reservation-requests', 'Reservation Requests']])
 await go('/dean/room-timetables')
-const deanRoomOptions = [...document.querySelector('[aria-label="Room"]').options].map(o => o.textContent)
+const deanRoomOptions = await dropdownOptions('Room')
 ok('dean room timetables show institute rooms and public rooms only', deanRoomOptions.includes('AB 3-1') && deanRoomOptions.includes('AB 3-2') && deanRoomOptions.includes('AB 3-7'))
 ok('dean does not see other-institute request', !text().includes('Paolo Dizon'))
 const pend = [...store.reservationsForInstitute('ioc')].filter(r => r.status === 'Pending').sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))[0]

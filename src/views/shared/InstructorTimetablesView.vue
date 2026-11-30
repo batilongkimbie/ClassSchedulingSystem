@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
+import BaseDropdown from '../../components/ui/BaseDropdown.vue'
 import WeeklyTimetable from '../../components/timetable/WeeklyTimetable.vue'
 import DateRangeBar from '../../components/timetable/DateRangeBar.vue'
 import EmptyState from '../../components/ui/EmptyState.vue'
@@ -9,11 +10,11 @@ import { by } from '../../data/mockData'
 import { defaultRange, dayCols, fmtRange, fmtTime, fmtDate, DAYS } from '../../utils/time'
 const props = defineProps({ selfOnly: Boolean })
 const store = useScheduleStore(), auth = useAuthStore()
-const range = ref(defaultRange()), q = ref('')
+const range = ref(defaultRange())
 const all = computed(() => store.instructorList().filter((f) => f.instituteId === auth.user.instituteId))
-const list = computed(() => all.value.filter((f) => f.name.toLowerCase().includes(q.value.toLowerCase())))
+const dropdownOptions = computed(() => all.value.map((f) => ({ value: f.id, label: f.name })))
 const id = ref(props.selfOnly ? auth.user.id : all.value.some((f) => f.id === auth.user.id) ? auth.user.id : all.value[0]?.id)
-watch(list, (l) => { if (props.selfOnly) return; if (l.length && !l.some((f) => f.id === id.value)) id.value = l[0].id })
+watch(all, (l) => { if (props.selfOnly) return; if (l.length && !l.some((f) => f.id === id.value)) id.value = l[0].id })
 const person = computed(() => by.faculty(id.value))
 const cols = computed(() => dayCols(range.value.from, range.value.to))
 const events = computed(() => (id.value ? store.eventsForInstructor(id.value, range.value.from, range.value.to) : []))
@@ -22,15 +23,13 @@ const teaching = computed(() => store.classCourses.filter((c) => c.instructorId 
   slots: store.ccAssignments(c.id).map((a) => ({ id: a.id, room: by.room(a.roomId).name, days: a.days.map((d) => DAYS[d].slice(0, 3)).join('/'), time: `${fmtTime(a.start)} – ${fmtTime(a.end)}`, type: a.classType })),
 })))
 const approved = computed(() => store.reservations.filter((r) => r.instructorId === id.value && r.status === 'Approved').sort((a, b) => a.date.localeCompare(b.date)))
-const field = 'rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/25'
 </script>
 <template>
   <div>
     <h1 class="text-2xl font-semibold">{{ selfOnly ? 'My Timetable' : 'Instructor Timetables' }}</h1>
     <p class="mt-1 text-sm text-slate-600">{{ selfOnly ? 'Your weekly teaching schedule, including approved room reservations.' : 'Weekly teaching schedule and approved reservations for each instructor.' }}</p>
     <div v-if="!selfOnly" class="mt-5 flex flex-wrap gap-3">
-      <input v-model="q" type="search" placeholder="Search instructor" :class="[field, 'w-full sm:w-52']" />
-      <select v-model="id" :class="field" aria-label="Instructor"><option v-for="f in list" :key="f.id" :value="f.id">{{ f.name }}</option></select>
+      <BaseDropdown v-model="id" :options="dropdownOptions" aria-label="Instructor" />
     </div>
     <div class="mt-4"><DateRangeBar v-model="range" /></div>
     <template v-if="person">

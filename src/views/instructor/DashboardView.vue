@@ -9,7 +9,9 @@ import { useAuthStore } from '../../stores/auth'
 import { useScheduleStore } from '../../stores/schedule'
 import { by } from '../../data/mockData'
 import { todayISO, addDays, fmtDate, fmtTime } from '../../utils/time'
+import { getFirstName } from '../../utils/name'
 const auth = useAuthStore(), store = useScheduleStore(), router = useRouter(), reserve = ref(false)
+const firstName = computed(() => getFirstName(auth.user?.name))
 const id = auth.user.id, today = todayISO()
 const selected = computed(() => store.selectedCourses(id))
 const mine = computed(() => store.classCourses.filter((c) => c.instructorId === id))
@@ -31,7 +33,7 @@ const evText = (e) => `${fmtTime(e.start)} – ${fmtTime(e.end)} · ${e.kind ===
 </script>
 <template>
   <div>
-    <div class="flex flex-wrap items-start justify-between gap-3"><div><h1 class="text-2xl font-semibold">Welcome, {{ auth.user.name.split(' ')[0] }}</h1><p class="mt-1 text-sm text-slate-600">Your classes and room reservations at a glance.</p></div>
+    <div class="flex flex-wrap items-start justify-between gap-3"><div><h1 class="text-2xl font-semibold">Welcome<span v-if="firstName">, {{ firstName }}</span></h1><p class="mt-1 text-sm text-slate-600">Your classes and room reservations at a glance.</p></div>
       <div class="flex gap-2"><button class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium hover:bg-slate-50" @click="router.push({ name: 'instructor-room-timetables' })">Room timetables</button><button class="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800" @click="reserve = true">Reserve a room</button></div></div>
     <div v-if="!selected.length" class="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
       <span class="flex-1">Start by selecting the courses you will teach this semester. Your timetable unlocks after that.</span><RouterLink to="/instructor/my-courses" class="rounded-lg bg-amber-500 px-3.5 py-2 font-semibold text-emerald-950">Select courses</RouterLink></div>

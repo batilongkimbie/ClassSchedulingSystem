@@ -31,17 +31,17 @@ async function submit() {
 </script>
 <template>
   <AuthLayout>
-    <h1 class="text-center text-xl font-semibold text-slate-900">Sign up</h1>
-    <p class="mt-1 text-center text-xs text-slate-500">Only DNSC faculty can create an account.</p>
-    <form class="mt-4 space-y-3" novalidate @submit.prevent="submit">
+    <h1 class="auth-heading">Sign up</h1>
+    <p class="auth-subtitle">Only DNSC faculty can create an account.</p>
+    <form class="auth-form" novalidate @submit.prevent="submit">
       <BaseInput v-model="form.name" label="Full name" autocomplete="name" :error="errors.name" placeholder="" compact />
       <BaseInput v-model="form.email" label="Email address" type="email" autocomplete="email" :error="errors.email" placeholder="" compact />
       <BaseInput v-model="form.password" label="Password" type="password" autocomplete="new-password" :error="errors.password" hint="At least 8 characters with letters and numbers." compact />
       <BaseInput v-model="form.confirm" label="Confirm password" type="password" autocomplete="new-password" :error="errors.confirm" compact />
-      <button :disabled="loading" class="w-full rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60">
+      <button :disabled="loading" class="auth-button w-full rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60">
         {{ loading ? 'Checking faculty records…' : 'Create account' }}
       </button>
     </form>
-    <p class="mt-4 text-center text-xs text-slate-600">Already registered? <RouterLink to="/login" class="font-medium text-emerald-700 hover:underline">Log in</RouterLink></p>
+    <p class="auth-switch">Already registered? <RouterLink to="/login" class="auth-link font-medium text-emerald-700 hover:underline">Log in</RouterLink></p>
   </AuthLayout>
 </template>

@@ -7,7 +7,9 @@ import EmptyState from '../../components/ui/EmptyState.vue'
 import { useAuthStore } from '../../stores/auth'
 import { useScheduleStore } from '../../stores/schedule'
 import { by, courses } from '../../data/mockData'
+import { getFirstName } from '../../utils/name'
 const auth = useAuthStore(), store = useScheduleStore(), router = useRouter()
+const firstName = computed(() => getFirstName(auth.user?.name))
 const mine = computed(() => store.classCourses.filter((c) => by.classSet(c.classSetId).programId === auth.user.programId))
 const noInst = computed(() => mine.value.filter((c) => !c.instructorId))
 const noRoom = computed(() => mine.value.filter((c) => !store.ccAssignments(c.id).length))
@@ -25,7 +27,7 @@ const card = 'rounded-xl border border-slate-200 bg-white'
 <template>
   <div>
     <div class="flex flex-wrap items-start justify-between gap-3">
-      <div><h1 class="text-2xl font-semibold">Welcome, {{ auth.user.name.split(' ')[0] }}</h1><p class="mt-1 text-sm text-slate-600">Scheduling overview for {{ auth.user.program }}.</p></div>
+      <div><h1 class="text-2xl font-semibold">Welcome<span v-if="firstName">, {{ firstName }}</span></h1><p class="mt-1 text-sm text-slate-600">Scheduling overview for {{ auth.user.program }}.</p></div>
       <button class="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800" @click="go('chairperson-create-schedule')">+ Create new schedule</button>
     </div>
     <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><SummaryCard v-for="s in stats" :key="s.label" v-bind="s" /></div>
