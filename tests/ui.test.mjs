@@ -116,7 +116,7 @@ boxes[0].checked = true; boxes[0].dispatchEvent(new window.Event('change', { bub
 ok('selected count', text().includes('1 selected'))
 const n0 = store.classCourses.length; await click(btn('Add Courses')); ok('course added to store', store.classCourses.length === n0 + 1)
 const classSection = [...document.querySelectorAll('section')].find(s => s.textContent.includes('BSIT 3-A'))
-await click(btn('Edit Courses', classSection)); ok('Edit Courses opens for existing class set', text().includes('Edit Class: BSIT 3-A'))
+await click(btn('Add Courses', classSection)); ok('Add Courses opens for existing class set', text().includes('Edit Class: BSIT 3-A'))
 const editBoxes = [...document.querySelectorAll('input[type=checkbox]')].filter(c => !c.disabled)
 ok('edit lists only courses not already added', editBoxes.length === 5 && text().includes('Already added'))
 editBoxes[0].checked = true; editBoxes[0].dispatchEvent(new window.Event('change', { bubbles: true })); await wait()

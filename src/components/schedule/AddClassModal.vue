@@ -42,7 +42,7 @@ function submit() {
     <label v-else-if="mySets.length" class="block text-sm font-medium text-slate-700">Class set / section
       <BaseDropdown v-model="setId" :options="classSetOptions" placeholder="Select a class set" variant="field" aria-label="Class set / section" />
     </label>
-    <p v-else class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">All class sets already have courses. Use Edit Courses on a class set to add more.</p>
+    <p v-else class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">All class sets already have courses. Use Add Courses on a class set to add more.</p>
     <div class="mt-5">
       <div class="flex items-center justify-between"><p class="text-sm font-medium text-slate-700">Courses</p><p class="text-sm text-emerald-700">{{ picked.length }} selected</p></div>
       <div v-if="setId && list.length" class="mt-2 grid max-h-64 gap-2 overflow-y-auto sm:grid-cols-2">

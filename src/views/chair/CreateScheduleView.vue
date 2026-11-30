@@ -3,15 +3,18 @@ import { ref, computed } from 'vue'
 import BaseDropdown from '../../components/ui/BaseDropdown.vue'
 import StatusBadge from '../../components/ui/StatusBadge.vue'
 import EmptyState from '../../components/ui/EmptyState.vue'
+import Icon from '../../components/ui/Icon.vue'
 import AddClassModal from '../../components/schedule/AddClassModal.vue'
 import CourseAssignModal from '../../components/schedule/CourseAssignModal.vue'
 import ReviewScheduleModal from '../../components/schedule/ReviewScheduleModal.vue'
+import ConfirmModal from '../../components/ui/ConfirmModal.vue'
 import { useAuthStore } from '../../stores/auth'
 import { useScheduleStore } from '../../stores/schedule'
+import { useToast } from '../../composables/useToast'
 import { by, classSets } from '../../data/mockData'
 import { DAYS, fmtTime } from '../../utils/time'
-const auth = useAuthStore(), store = useScheduleStore()
-const showAdd = ref(false), addClassSetId = ref(''), activeCc = ref(null), reviewSet = ref(null), filterYear = ref(null), q = ref('')
+const auth = useAuthStore(), store = useScheduleStore(), toast = useToast()
+const showAdd = ref(false), addClassSetId = ref(''), activeCc = ref(null), reviewSet = ref(null), deleteSet = ref(null), filterYear = ref(null), q = ref('')
 const mySets = computed(() => classSets.filter((s) => s.programId === auth.user.programId))
 const yearOptions = computed(() => [
   { value: null, label: 'All years' },
@@ -38,6 +41,16 @@ const field = 'rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm f
 const openAddClass = () => { addClassSetId.value = ''; showAdd.value = true }
 const editClass = (classSetId) => { addClassSetId.value = classSetId; showAdd.value = true }
 const closeAddClass = () => { showAdd.value = false; addClassSetId.value = '' }
+const deleteSetName = computed(() => deleteSet.value ? by.classSet(deleteSet.value)?.name : '')
+const deleteSetCourses = computed(() => deleteSet.value ? store.classCourses.filter((c) => c.classSetId === deleteSet.value).length : 0)
+const deleteSetAssignments = computed(() => deleteSet.value ? store.assignments.filter((a) => store.classCourses.some((c) => c.id === a.ccId && c.classSetId === deleteSet.value)).length : 0)
+const confirmDeleteSchedule = () => {
+  if (!deleteSet.value) return
+  const setName = deleteSetName.value
+  const result = store.removeClassSetSchedule(deleteSet.value)
+  deleteSet.value = null
+  toast.success(`Schedule deleted for ${setName}. ${result.courseCount} course${result.courseCount === 1 ? '' : 's'} and ${result.assignmentCount} room assignment${result.assignmentCount === 1 ? '' : 's'} removed.`)
+}
 
 </script>
 <template>
@@ -58,8 +71,9 @@ const closeAddClass = () => { showAdd.value = false; addClassSetId.value = '' }
           <span class="course-set-meta text-sm text-slate-500">{{ g.set.size }} students · {{ done(g.set) }}/{{ g.total }} complete</span>
           <div class="course-progress h-1.5 w-32 overflow-hidden rounded-full bg-slate-200"><div class="course-progress-fill h-full bg-emerald-600" :style="{ width: (done(g.set) / g.total) * 100 + '%' }"></div></div>
           <div class="course-set-actions ml-auto flex items-center gap-2">
-            <button class="rounded-lg border border-slate-300 px-3.5 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50" @click="editClass(g.set.id)">Edit Courses</button>
+            <button class="rounded-lg border border-slate-300 px-3.5 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50" @click="editClass(g.set.id)">Add Courses</button>
             <button class="rounded-lg border border-emerald-700 px-3.5 py-1.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50" @click="reviewSet = g.set.id">Review</button>
+            <button type="button" class="course-delete-button grid h-10 w-10 place-items-center rounded-full text-red-600 hover:bg-red-50" aria-label="Delete class set schedule" title="Delete class set schedule" @click="deleteSet = g.set.id"><Icon name="trash" :size="18" /></button>
           </div>
         </div>
         <div class="course-row-list mt-3">
@@ -83,6 +97,15 @@ const closeAddClass = () => { showAdd.value = false; addClassSetId.value = '' }
     <AddClassModal :open="showAdd" :class-set-id="addClassSetId" @close="closeAddClass" />
     <CourseAssignModal :open="!!activeCc" :cc-id="activeCc" @close="activeCc = null" />
     <ReviewScheduleModal :open="!!reviewSet" :class-set-id="reviewSet" @close="reviewSet = null" />
+    <ConfirmModal
+      :open="!!deleteSet"
+      danger
+      confirm-text="Delete"
+      :title="`Delete schedule for ${deleteSetName}?`"
+      :message="`This will remove ${deleteSetCourses} course${deleteSetCourses === 1 ? '' : 's'} and ${deleteSetAssignments} room assignment${deleteSetAssignments === 1 ? '' : 's'} for this class set. The class set will remain available for a new schedule.`"
+      @confirm="confirmDeleteSchedule"
+      @cancel="deleteSet = null"
+    />
   </div>
 </template>
 
@@ -133,6 +156,20 @@ const closeAddClass = () => { showAdd.value = false; addClassSetId.value = '' }
 
 .course-set-actions button:last-child:hover {
   background: var(--mint-50);
+}
+
+.course-set-actions .course-delete-button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #dc2626;
+  padding: 0;
+}
+
+.course-set-actions .course-delete-button:hover {
+  background: #fef2f2;
+  color: #b91c1c;
 }
 
 .course-row-list {

@@ -57,6 +57,19 @@ const tue = (() => { let d = todayISO(); for (let i = 0; i < 14; i++) { d = addD
 t('class blocks reservation', V({ roomId: 'r10', date: tue, start: '13:00', end: '14:00' }).some(e => /IT 311/.test(e)))
 // --- Chair -> everywhere
 const cc = s.classCourses.find(c => c.id === 'cc4')
+const bulkSetId = 's1'
+const bulkCourseIds = s.classCourses.filter(c => c.classSetId === bulkSetId).map(c => c.id)
+const bulkAssignmentCount = s.assignments.filter(a => bulkCourseIds.includes(a.ccId)).length
+const bulkResult = s.removeClassSetSchedule(bulkSetId)
+t('delete whole class set schedule removes its courses', bulkResult.courseCount === bulkCourseIds.length && !s.classCourses.some(c => c.classSetId === bulkSetId))
+t('delete whole class set schedule removes linked assignments', bulkResult.assignmentCount === bulkAssignmentCount && !s.assignments.some(a => bulkCourseIds.includes(a.ccId)))
+const bulkRestore = s.addCourses(bulkSetId, ['c17'])
+t('class set remains available after whole schedule deletion', bulkRestore === 1 && s.classCourses.some(c => c.classSetId === bulkSetId && c.courseId === 'c17'))
+s.classCourses = s.classCourses.filter(c => !(c.classSetId === bulkSetId && c.courseId === 'c17'))
+const restoredIds = new Set(seed.classCourses.filter(c => c.classSetId === bulkSetId).map(c => c.id))
+s.classCourses.push(...seed.classCourses.filter(c => c.classSetId === bulkSetId))
+s.assignments.push(...seed.assignments.filter(a => restoredIds.has(a.ccId)))
+s.save()
 const a = s.saveAssignment({ ccId: 'cc3', roomId: 'r2', classType: 'discussion', days: [3], start: '15:00', end: '16:00', programId: 'bsit' })
 t('chair room assignment saved', a.ok)
 t('class assignment checks its class program, not a supplied program id', s.validateAssignment({ ccId: 'cc4', roomId: bsmbOnlyRoom.id, classType: 'discussion', days: [5], start: '15:00', end: '16:00', programId: 'bsmb' }).some(e => /cannot be used/.test(e)))

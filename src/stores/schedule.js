@@ -129,6 +129,17 @@ export const useScheduleStore = defineStore('schedule', {
       this.classCourses = this.classCourses.filter((c) => c.id !== ccId)
       this.assignments = this.assignments.filter((a) => a.ccId !== ccId); this.save()
     },
+    removeClassSetSchedule(classSetId) {
+      const ccIds = new Set(this.classCourses
+        .filter((c) => c.classSetId === classSetId)
+        .map((c) => c.id))
+      const courseCount = ccIds.size
+      const assignmentCount = this.assignments.filter((a) => ccIds.has(a.ccId)).length
+      this.classCourses = this.classCourses.filter((c) => c.classSetId !== classSetId)
+      this.assignments = this.assignments.filter((a) => !ccIds.has(a.ccId))
+      this.save()
+      return { courseCount, assignmentCount }
+    },
     assignInstructor(ccId, instructorId) {
       const cc = this.classCourses.find((c) => c.id === ccId)
       for (const a of this.ccAssignments(ccId)) {
