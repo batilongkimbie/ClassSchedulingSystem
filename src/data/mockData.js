@@ -41,6 +41,7 @@ const base = [
   { id: 'f20', name: 'SBacomm Instructor', email: 'bacomm.instructor2@dnsc.edu.ph', role: 'instructor',  programId: 'bacomm', instituteId: 'ited' },
   { id: 'f21', name: 'FGen Instructor',    email: 'gen.instructor1@dnsc.edu.ph',    role: 'instructor',  programId: null, instituteId: 'ited' },
   { id: 'f22', name: 'SGen Instructor',    email: 'gen.instructor2@dnsc.edu.ph',    role: 'instructor',  programId: null, instituteId: 'ited' },
+  { id: 'f23', name: 'Instructor',         email: 'it.instructor@dnsc.edu.ph',      role: 'instructor',  programId: 'bsit', instituteId: 'ic' },
 ]
 
 // A chairperson or dean also teaches, so they get the instructor role too (one account, switchable view)
