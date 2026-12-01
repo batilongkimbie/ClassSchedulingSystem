@@ -19,11 +19,11 @@ export const programs = [
 
 // Faculty records: sign-up is only allowed for people listed here. Role/program come from here.
 const base = [
-  { id: 'f1', name: 'Ic Dean',             email: 'ic.dean@dnsc.edu.ph',            role: 'dean',        programId: 'bsit',   instituteId: 'ic' },
+  { id: 'f1', name: 'John Doe',             email: 'ic.dean@dnsc.edu.ph',            role: 'dean',        programId: 'bsit',   instituteId: 'ic' },
   { id: 'f2', name: 'Iaas Dean',           email: 'iaas.dean@dnsc.edu.ph',          role: 'dean',        programId: 'bsft',   instituteId: 'iaas' },
   { id: 'f3', name: 'Ibpa Dean',           email: 'ibpa.dean@dnsc.edu.ph',          role: 'dean',        programId: 'bstm',   instituteId: 'ibpa' },
   { id: 'f4', name: 'Ited Dean',           email: 'ited.dean@dnsc.edu.ph',          role: 'dean',        programId: 'bacomm', instituteId: 'ited' },
-  { id: 'f5', name: 'It Chair',            email: 'it.chair@dnsc.edu.ph',           role: 'chairperson', programId: 'bsit', instituteId: 'ic' },
+  { id: 'f5', name: 'Mary Jane',            email: 'it.chair@dnsc.edu.ph',           role: 'chairperson', programId: 'bsit', instituteId: 'ic' },
   { id: 'f6', name: 'IS Chair',            email: 'is.chair@dnsc.edu.ph',           role: 'chairperson', programId: 'bsis', instituteId: 'ic' },
   { id: 'f7', name: 'Ft Chair',            email: 'ft.chair@dnsc.edu.ph',           role: 'chairperson', programId: 'bsft', instituteId: 'iaas' },
   { id: 'f8', name: 'Mb Chair',            email: 'mb.chair@dnsc.edu.ph',           role: 'chairperson', programId: 'bsmb', instituteId: 'iaas' },
@@ -41,7 +41,7 @@ const base = [
   { id: 'f20', name: 'SBacomm Instructor', email: 'bacomm.instructor2@dnsc.edu.ph', role: 'instructor',  programId: 'bacomm', instituteId: 'ited' },
   { id: 'f21', name: 'FGen Instructor',    email: 'gen.instructor1@dnsc.edu.ph',    role: 'instructor',  programId: null, instituteId: 'ited' },
   { id: 'f22', name: 'SGen Instructor',    email: 'gen.instructor2@dnsc.edu.ph',    role: 'instructor',  programId: null, instituteId: 'ited' },
-  { id: 'f23', name: 'Instructor',         email: 'it.instructor@dnsc.edu.ph',      role: 'instructor',  programId: 'bsit', instituteId: 'ic' },
+  { id: 'f23', name: 'Jane Doe',         email: 'doe@dnsc.edu.ph',      role: 'instructor',  programId: 'bsit', instituteId: 'ic' },
 ]
 
 // A chairperson or dean also teaches, so they get the instructor role too (one account, switchable view)
