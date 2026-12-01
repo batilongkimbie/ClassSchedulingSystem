@@ -6,12 +6,16 @@ import DateRangeBar from '../../components/timetable/DateRangeBar.vue'
 import EmptyState from '../../components/ui/EmptyState.vue'
 import { useScheduleStore } from '../../stores/schedule'
 import { useAuthStore } from '../../stores/auth'
-import { by } from '../../data/mockData'
+import { by, faculty, seedUsers } from '../../data/mockData'
 import { defaultRange, dayCols, fmtRange, fmtTime, fmtDate, DAYS } from '../../utils/time'
 const props = defineProps({ selfOnly: Boolean })
 const store = useScheduleStore(), auth = useAuthStore()
 const range = ref(defaultRange())
-const all = computed(() => store.instructorList().filter((f) => f.instituteId === auth.user.instituteId))
+const all = computed(() => faculty.filter((f) =>
+  f.roles.includes('instructor')
+  && f.instituteId === auth.user.instituteId
+  && seedUsers.some((user) => user.facultyId === f.id)
+))
 const dropdownOptions = computed(() => all.value.map((f) => ({ value: f.id, label: f.name })))
 const id = ref(props.selfOnly ? auth.user.id : all.value.some((f) => f.id === auth.user.id) ? auth.user.id : all.value[0]?.id)
 watch(all, (l) => { if (props.selfOnly) return; if (l.length && !l.some((f) => f.id === id.value)) id.value = l[0].id })

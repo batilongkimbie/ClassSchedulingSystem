@@ -5,24 +5,25 @@ import SummaryCard from '../../components/ui/SummaryCard.vue'
 import StatusBadge from '../../components/ui/StatusBadge.vue'
 import { useAuthStore } from '../../stores/auth'
 import { useScheduleStore } from '../../stores/schedule'
-import { rooms, by } from '../../data/mockData'
+import { by } from '../../data/mockData'
 import { todayISO, defaultRange, toMin, fmtDate, fmtTime } from '../../utils/time'
 import { getFirstName } from '../../utils/name'
 const auth = useAuthStore(), store = useScheduleStore(), router = useRouter()
 const firstName = computed(() => getFirstName(auth.user?.name))
+const instituteRooms = computed(() => store.roomsForInstitute(auth.user.instituteId))
 const reqs = computed(() => store.reservationsForDean(auth.user.id))
 const recent = computed(() => [...reqs.value].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)).slice(0, 5))
 const upcoming = computed(() => reqs.value.filter((r) => r.status === 'Approved' && r.date >= todayISO()).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)).slice(0, 5))
 const wk = defaultRange(), CAP = 6 * 14 * 60
-const info = computed(() => rooms.map((r) => {
+const info = computed(() => instituteRooms.value.map((r) => {
   const mins = store.eventsForRoom(r.id, wk.from, wk.to).reduce((n, e) => n + toMin(e.end) - toMin(e.start), 0)
   return { r, now: store.inUseNow(r.id), util: Math.min(100, Math.round((mins / CAP) * 100)) }
 }).sort((a, b) => b.util - a.util))
 const occupied = computed(() => info.value.filter((i) => i.now).length)
 const stats = computed(() => [
-  { label: 'Total classrooms', value: rooms.length, icon: 'building', tone: 'emerald' },
+  { label: 'Total classrooms', value: instituteRooms.value.length, icon: 'building', tone: 'emerald' },
   { label: 'Occupied right now', value: occupied.value, icon: 'clock', tone: 'sky' },
-  { label: 'Available right now', value: rooms.length - occupied.value, icon: 'check', tone: 'slate' },
+  { label: 'Available right now', value: instituteRooms.value.length - occupied.value, icon: 'check', tone: 'slate' },
   { label: 'Pending requests', value: reqs.value.filter((r) => r.status === 'Pending' || r.cancelRequest?.status === 'Pending').length, icon: 'inbox', tone: 'amber' },
 ])
 const card = 'rounded-xl border border-slate-200 bg-white'

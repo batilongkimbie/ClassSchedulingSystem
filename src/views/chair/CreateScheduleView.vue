@@ -16,6 +16,7 @@ import { DAYS, fmtTime } from '../../utils/time'
 const auth = useAuthStore(), store = useScheduleStore(), toast = useToast()
 const showAdd = ref(false), addClassSetId = ref(''), activeCc = ref(null), reviewSet = ref(null), deleteSet = ref(null), filterYear = ref(null), q = ref('')
 const mySets = computed(() => classSets.filter((s) => s.programId === auth.user.programId))
+const addedAt = (course) => Date.parse(course.createdAt || '') || 0
 const yearOptions = computed(() => [
   { value: null, label: 'All years' },
   ...[...new Set(mySets.value.map((s) => s.year).filter(Number.isInteger))]
@@ -29,12 +30,21 @@ const yearOptions = computed(() => [
 const selectedYearLabel = computed(() => yearOptions.value.find((option) => option.value === filterYear.value)?.label || 'All years')
 const groups = computed(() => mySets.value
   .filter((s) => (filterYear.value === null || s.year === filterYear.value) && s.name.toLowerCase().includes(q.value.trim().toLowerCase()))
-  .sort((a, b) => a.year - b.year || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))
-  .map((s) => ({
-  set: s,
-  items: store.classCourses.filter((c) => c.classSetId === s.id),
-  total: store.classCourses.filter((c) => c.classSetId === s.id).length,
-})).filter((g) => g.total))
+  .map((set) => {
+    const items = store.classCourses
+      .filter((course) => course.classSetId === set.id)
+      .sort((a, b) => addedAt(b) - addedAt(a))
+    return {
+      set,
+      items,
+      total: items.length,
+      latestAddedAt: items.reduce((latest, course) => Math.max(latest, addedAt(course)), 0),
+    }
+  })
+  .filter((group) => group.total)
+  .sort((a, b) => b.latestAddedAt - a.latestAddedAt
+    || a.set.year - b.set.year
+    || a.set.name.localeCompare(b.set.name, undefined, { numeric: true, sensitivity: 'base' })))
 const done = (set) => store.classCourses.filter((c) => c.classSetId === set.id && store.ccStatus(c) === 'Complete').length
 const roomText = (cc) => store.ccAssignments(cc.id).map((a) => `${by.room(a.roomId).name} (${a.days.map((d) => DAYS[d].slice(0, 3)).join('/')} ${fmtTime(a.start)}–${fmtTime(a.end)})`)
 const field = 'rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/25'
