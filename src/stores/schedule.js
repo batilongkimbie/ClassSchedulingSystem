@@ -5,6 +5,7 @@ import { DAYS, toMin, fmtTime, overlaps, visibleDays, dayIndexOf, todayISO } fro
 
 const KEY = 'css_schedule_v3'
 const COURSE_SELECTION_SEED_VERSION = 2
+const NOTIFICATION_SEED_VERSION = 1
 const PALETTE = ['emerald', 'sky', 'violet', 'rose', 'amber', 'indigo', 'teal']
 const clone = (x) => JSON.parse(JSON.stringify(x))
 const defaults = () => ({ classCourses: clone(seed.classCourses), assignments: clone(seed.assignments), reservations: clone(seed.reservations),
@@ -14,12 +15,37 @@ function load() {
     const s = JSON.parse(localStorage.getItem(KEY))
     if (s?.classCourses) {
       const state = { ...defaults(), ...s }
+      let shouldPersist = false
       if (s.courseSelectionSeedVersion !== COURSE_SELECTION_SEED_VERSION) {
         for (const [facultyId, courseIds] of Object.entries(seed.facultyCourses)) {
           if (!Array.isArray(s.facultyCourses?.[facultyId]) || !s.facultyCourses[facultyId].length)
             state.facultyCourses[facultyId] = [...courseIds]
         }
-        localStorage.setItem(KEY, JSON.stringify({ ...s, facultyCourses: state.facultyCourses, courseSelectionSeedVersion: COURSE_SELECTION_SEED_VERSION }))
+        shouldPersist = true
+      }
+      if (s.notificationSeedVersion !== NOTIFICATION_SEED_VERSION) {
+        const savedNotifications = Array.isArray(s.notifications) ? s.notifications : []
+        const savedSeedNotifications = new Map(savedNotifications.map((notification) => [notification.id, notification]))
+        const seedNotificationIds = new Set(seed.notifications.map((notification) => notification.id))
+        state.notifications = [
+          ...savedNotifications.filter((notification) => !seedNotificationIds.has(notification.id)),
+          ...clone(seed.notifications).map((notification) => ({
+            ...notification,
+            read: savedSeedNotifications.has(notification.id)
+              ? !!savedSeedNotifications.get(notification.id).read
+              : notification.read,
+          })),
+        ]
+        shouldPersist = true
+      }
+      if (shouldPersist) {
+        localStorage.setItem(KEY, JSON.stringify({
+          ...s,
+          facultyCourses: state.facultyCourses,
+          courseSelectionSeedVersion: COURSE_SELECTION_SEED_VERSION,
+          notifications: state.notifications,
+          notificationSeedVersion: NOTIFICATION_SEED_VERSION,
+        }))
       }
       const workshop = state.reservations.find((r) => r.id === 'res7' && r.purpose === 'Department planning workshop' && r.status === 'Approved')
       const seedWorkshop = seed.reservations.find((r) => r.id === 'res7')
@@ -36,7 +62,7 @@ function load() {
 export const useScheduleStore = defineStore('schedule', {
   state: () => load(),
   actions: {
-    save() { localStorage.setItem(KEY, JSON.stringify({ classCourses: this.classCourses, assignments: this.assignments, reservations: this.reservations, facultyCourses: this.facultyCourses, courseSelectionSeedVersion: COURSE_SELECTION_SEED_VERSION, notifications: this.notifications, emails: this.emails })) },
+    save() { localStorage.setItem(KEY, JSON.stringify({ classCourses: this.classCourses, assignments: this.assignments, reservations: this.reservations, facultyCourses: this.facultyCourses, courseSelectionSeedVersion: COURSE_SELECTION_SEED_VERSION, notificationSeedVersion: NOTIFICATION_SEED_VERSION, notifications: this.notifications, emails: this.emails })) },
     resetDemo() { localStorage.removeItem(KEY); Object.assign(this, defaults()) },
 
     // ---- lookups

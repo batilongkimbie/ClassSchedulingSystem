@@ -175,11 +175,26 @@ export const facultyCourses = {
   f21: ['c17', 'c19'],
   f22: ['c18'],
 }
+const reservationById = (id) => reservations.find((r) => r.id === id)
+const roomName = (id) => rooms.find((r) => r.id === id).name
+const facultyName = (id) => faculty.find((f) => f.id === id).name
+const approvedNotification = (id, hoursAgo, read) => {
+  const reservation = reservationById(id)
+  return {
+    facultyId: reservation.instructorId,
+    text: `Your reservation for ${roomName(reservation.roomId)} was approved.`,
+    at: ago(hoursAgo),
+    read,
+  }
+}
+const cancelRequestedReservation = reservationById('res3')
+const pendingReservation = reservationById('res4')
 export const notifications = [
-  { id: 'n1', facultyId: 'f13', text: 'FIt Instructor requested the Network Lab.', at: ago(10), read: false },
-  { id: 'n2', facultyId: 'f14', text: 'SIt Instructor requested Comlab 2.', at: ago(5), read: false },
-  { id: 'n3', facultyId: 'f13', text: 'SFt Instructor asked to cancel her approved reservation of AB 3-3.', at: ago(2), read: false },
-  { id: 'n4', facultyId: 'f14', text: 'Your reservation for Room 103 was approved.', at: ago(190), read: true },
+  { id: 'n3', facultyId: cancelRequestedReservation.deanId, text: `${facultyName(cancelRequestedReservation.instructorId)} asked to cancel the approved reservation of ${roomName(cancelRequestedReservation.roomId)} on ${cancelRequestedReservation.date}.`, at: cancelRequestedReservation.cancelRequest.requestedAt, read: false },
+  { id: 'n5', facultyId: pendingReservation.deanId, text: `${facultyName(pendingReservation.instructorId)} requested ${roomName(pendingReservation.roomId)}.`, at: pendingReservation.submittedAt, read: false },
+  { id: 'n2', ...approvedNotification('res2', 50, false) },
+  { id: 'n4', ...approvedNotification('res3', 65, true) },
+  { id: 'n1', ...approvedNotification('res1', 190, false) },
 ]
 export const by = {
   course: (id) => courses.find((x) => x.id === id), room: (id) => rooms.find((x) => x.id === id),
